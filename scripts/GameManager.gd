@@ -50,7 +50,7 @@ var _press_moved_dist: float = 0.0
 var _last_pointer_pos := Vector2.ZERO
 
 # UI nodes
-var ui_font: SystemFont
+const UI_FONT: Font = preload("res://assets/fonts/DejaVuSans-Bold.ttf")
 var ui_layer: CanvasLayer
 var hud_root: Control
 var score_label: Label
@@ -72,10 +72,6 @@ var go_new_best_label: Label
 func _ready() -> void:
 	randomize()
 	save_mgr.load_data()
-
-	ui_font = SystemFont.new()
-	ui_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "SF Pro Display", "Helvetica Neue", "Noto Sans CJK SC", "sans-serif"])
-	ui_font.multichannel_signed_distance_field = false
 
 	world_root = Node2D.new()
 	add_child(world_root)
@@ -183,14 +179,14 @@ func _build_ui() -> void:
 	title.name = "Title"
 	menu_panel.add_child(title)
 
-	var sub := _make_label("单指左右拖动闪避 · 贴边擦弹充能\n能量满时点按或上滑发动无敌冲刺", 15, Color(0.80, 0.88, 1.0, 0.92), HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := _make_label("DRAG TO DODGE · GRAZE TO CHARGE\nTAP OR SWIPE UP WHEN FULL TO DASH", 14, Color(0.80, 0.88, 1.0, 0.92), HORIZONTAL_ALIGNMENT_CENTER)
 	sub.name = "Subtitle"
 	menu_panel.add_child(sub)
 
 	menu_best_label = _make_label("BEST 0", 16, GameConfig.COL_GRAZE, HORIZONTAL_ALIGNMENT_CENTER)
 	menu_panel.add_child(menu_best_label)
 
-	var start_btn := _make_button("点击开始  PLAY", 22)
+	var start_btn := _make_button("PLAY", 24)
 	start_btn.name = "StartBtn"
 	start_btn.pressed.connect(_start_game)
 	menu_panel.add_child(start_btn)
@@ -222,7 +218,7 @@ func _build_ui() -> void:
 	go_best_label = _make_label("BEST 0  ·  0 m", 16, Color(0.75, 0.85, 1.0, 0.9), HORIZONTAL_ALIGNMENT_CENTER)
 	gameover_panel.add_child(go_best_label)
 
-	var retry_btn := _make_button("再来一局  RETRY", 22)
+	var retry_btn := _make_button("RETRY", 24)
 	retry_btn.name = "RetryBtn"
 	retry_btn.pressed.connect(_start_game)
 	gameover_panel.add_child(retry_btn)
@@ -294,8 +290,7 @@ func _make_label(text: String, font_size: int, col: Color, align: HorizontalAlig
 	lbl.text = text
 	lbl.horizontal_alignment = align
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if ui_font != null:
-		lbl.add_theme_font_override("font", ui_font)
+	lbl.add_theme_font_override("font", UI_FONT)
 	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -305,8 +300,7 @@ func _make_label(text: String, font_size: int, col: Color, align: HorizontalAlig
 func _make_button(text: String, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.text = text
-	if ui_font != null:
-		btn.add_theme_font_override("font", ui_font)
+	btn.add_theme_font_override("font", UI_FONT)
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.add_theme_color_override("font_color", Color(0.95, 0.99, 1.0, 1.0))
 
@@ -637,7 +631,7 @@ func _refresh_hud() -> void:
 		dash_hint_label.add_theme_color_override("font_color", GameConfig.COL_PLAYER_DASH)
 	elif energy >= GameConfig.ENERGY_MAX:
 		energy_bar_fill.color = GameConfig.COL_PLAYER_DASH
-		dash_hint_label.text = "⚡ 冲刺就绪！点按或上滑发动 ⚡"
+		dash_hint_label.text = "⚡ DASH READY! TAP OR SWIPE UP ⚡"
 		dash_hint_label.add_theme_color_override("font_color", GameConfig.COL_PLAYER_DASH)
 	else:
 		energy_bar_fill.color = GameConfig.COL_CRYSTAL
@@ -760,12 +754,10 @@ func _draw() -> void:
 		draw_arc(r["pos"] as Vector2, rad, 0.0, TAU, 36, c, 3.0 * (1.0 - prog * 0.5), true)
 
 	# Floating combat/graze popups
-	var font := ThemeDB.fallback_font
-	if font != null:
-		for pop in popups:
-			var alpha := clampf(float(pop["life"]) / float(pop["max_life"]), 0.0, 1.0)
-			var c: Color = pop["col"]
-			c.a = alpha
-			var txt: String = pop["text"]
-			var pos: Vector2 = pop["pos"]
-			draw_string(font, pos - Vector2(46.0, 0.0), txt, HORIZONTAL_ALIGNMENT_CENTER, 92.0, 15, c)
+	for pop in popups:
+		var alpha := clampf(float(pop["life"]) / float(pop["max_life"]), 0.0, 1.0)
+		var c: Color = pop["col"]
+		c.a = alpha
+		var txt: String = pop["text"]
+		var pos: Vector2 = pop["pos"]
+		draw_string(UI_FONT, pos - Vector2(56.0, 0.0), txt, HORIZONTAL_ALIGNMENT_CENTER, 112.0, 15, c)
