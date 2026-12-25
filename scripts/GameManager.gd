@@ -50,6 +50,7 @@ var _press_moved_dist: float = 0.0
 var _last_pointer_pos := Vector2.ZERO
 
 # UI nodes
+var ui_font: SystemFont
 var ui_layer: CanvasLayer
 var hud_root: Control
 var score_label: Label
@@ -71,6 +72,10 @@ var go_new_best_label: Label
 func _ready() -> void:
 	randomize()
 	save_mgr.load_data()
+
+	ui_font = SystemFont.new()
+	ui_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "SF Pro Display", "Helvetica Neue", "Noto Sans CJK SC", "sans-serif"])
+	ui_font.multichannel_signed_distance_field = false
 
 	world_root = Node2D.new()
 	add_child(world_root)
@@ -289,6 +294,8 @@ func _make_label(text: String, font_size: int, col: Color, align: HorizontalAlig
 	lbl.text = text
 	lbl.horizontal_alignment = align
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ui_font != null:
+		lbl.add_theme_font_override("font", ui_font)
 	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -298,6 +305,8 @@ func _make_label(text: String, font_size: int, col: Color, align: HorizontalAlig
 func _make_button(text: String, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.text = text
+	if ui_font != null:
+		btn.add_theme_font_override("font", ui_font)
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.add_theme_color_override("font_color", Color(0.95, 0.99, 1.0, 1.0))
 

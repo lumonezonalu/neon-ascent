@@ -1,4 +1,5 @@
 .godot/
-export/
+export/*
+!export/.gdignore
 *.import
 .DS_Store
